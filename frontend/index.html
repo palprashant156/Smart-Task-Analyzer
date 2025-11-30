@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Smart Task Analyzer</h1>
+            <p class="subtitle">Intelligently score and prioritize your tasks</p>
+        </header>
+
+        <main>
+            <!-- Input Section -->
+            <section class="input-section">
+                <h2>📝 Add Tasks</h2>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="single">Single Task</button>
+                    <button class="tab-btn" data-tab="bulk">Bulk Upload</button>
+                </div>
+
+                <!-- Single Task Form -->
+                <div id="single-tab" class="tab-content active">
+                    <form id="single-task-form">
+                        <div class="form-group">
+                            <label for="title">Task Title *</label>
+                            <input
+                                type="text"
+                                id="title"
+                                name="title"
+                                placeholder="e.g., Fix login bug"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                placeholder="Optional task description"
+                                rows="3"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="due_date">Due Date *</label>
+                                <input type="date" id="due_date" name="due_date" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hours">Estimated Hours *</label>
+                                <input
+                                    type="number"
+                                    id="hours"
+                                    name="estimated_hours"
+                                    min="0.5"
+                                    step="0.5"
+                                    value="2"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="importance">Importance (1-10) *</label>
+                                <input
+                                    type="range"
+                                    id="importance"
+                                    name="importance"
+                                    min="1"
+                                    max="10"
+                                    value="5"
+                                >
+                                <span id="importance-value">5</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">+ Add Task</button>
+                    </form>
+                </div>
+
+                <!-- Bulk Upload Form -->
+                <div id="bulk-tab" class="tab-content">
+                    <div class="form-group">
+                        <label for="json-input">Paste JSON Array</label>
+                        <textarea
+                            id="json-input"
+                            placeholder='[{"title": "Task 1", "due_date": "2025-12-01", "importance": 8, "estimated_hours": 3}, ...]'
+                            rows="8"
+                        ></textarea>
+                        <small>Paste a JSON array of tasks</small>
+                    </div>
+
+                    <button id="bulk-upload-btn" class="btn btn-primary">Import Tasks</button>
+                </div>
+
+                <!-- Strategy Selection -->
+                <div class="strategy-section">
+                    <h3>📊 Choose Strategy</h3>
+                    <div class="strategy-options">
+                        <label class="radio-option">
+                            <input type="radio" name="strategy" value="smart_balance" checked>
+                            <span class="label-text">
+                                <strong>Smart Balance</strong>
+                                <small>Balance urgency, importance, and effort</small>
+                            </span>
+                        </label>
+
+                        <label class="radio-option">
+                            <input type="radio" name="strategy" value="fastest_wins">
+                            <span class="label-text">
+                                <strong>Fastest Wins</strong>
+                                <small>Prioritize quick, high-impact tasks</small>
+                            </span>
+                        </label>
+
+                        <label class="radio-option">
+                            <input type="radio" name="strategy" value="high_impact">
+                            <span class="label-text">
+                                <strong>High Impact</strong>
+                                <small>Focus on important tasks only</small>
+                            </span>
+                        </label>
+
+                        <label class="radio-option">
+                            <input type="radio" name="strategy" value="deadline_driven">
+                            <span class="label-text">
+                                <strong>Deadline Driven</strong>
+                                <small>Prioritize by due date urgency</small>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="analyze-btn" class="btn btn-success btn-large">
+                    🚀 Analyze Tasks
+                </button>
+            </section>
+
+            <!-- Output Section -->
+            <section class="output-section" id="output-section" style="display: none;">
+                <h2>📊 Analysis Results</h2>
+
+                <!-- Warnings/Errors -->
+                <div id="warnings-container" class="warnings" style="display: none;">
+                    <h3>⚠️ Warnings</h3>
+                    <ul id="warnings-list"></ul>
+                </div>
+
+                <!-- Circular Dependencies -->
+                <div id="circular-deps-container" class="circular-deps" style="display: none;">
+                    <h3>🔄 Circular Dependencies Detected</h3>
+                    <ul id="circular-deps-list"></ul>
+                </div>
+
+                <!-- Top Suggestions -->
+                <div class="suggestions-section">
+                    <h3>💡 Today's Top 3 Suggestions</h3>
+                    <div id="suggestions-list" class="task-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- All Tasks -->
+                <div class="all-tasks-section">
+                    <h3>📋 All Tasks (Sorted by Priority)</h3>
+
+                    <!-- Filter Options -->
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="CRITICAL">🔴 Critical</button>
+                        <button class="filter-btn" data-filter="HIGH">🟠 High</button>
+                        <button class="filter-btn" data-filter="MEDIUM">🟡 Medium</button>
+                        <button class="filter-btn" data-filter="LOW">🟢 Low</button>
+                    </div>
+
+                    <div id="tasks-list" class="task-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <button id="export-btn" class="btn btn-secondary">
+                    ⬇️ Export as JSON
+                </button>
+            </section>
+
+            <!-- Eisenhower Matrix -->
+            <section class="eisenhower-section" id="eisenhower-section" style="display: none;">
+                <h2>📈 Eisenhower Matrix</h2>
+                <div class="matrix-container">
+                    <div class="matrix-quad urgent-important">
+                        <h3>🔴 Urgent & Important</h3>
+                        <div id="quad-1" class="quad-list"></div>
+                    </div>
+                    <div class="matrix-quad not-urgent-important">
+                        <h3>🟡 Not Urgent & Important</h3>
+                        <div id="quad-2" class="quad-list"></div>
+                    </div>
+                    <div class="matrix-quad urgent-not-important">
+                        <h3>🟠 Urgent & Not Important</h3>
+                        <div id="quad-3" class="quad-list"></div>
+                    </div>
+                    <div class="matrix-quad not-urgent-not-important">
+                        <h3>🟢 Not Urgent & Not Important</h3>
+                        <div id="quad-4" class="quad-list"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="utils.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
